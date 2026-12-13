@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearStep — Turn overwhelming assignments into one clear step at a time</title>
+<meta name="description" content="ClearStep turns dense assignment briefs and lecture text into a summary, key terms, and a calm step-by-step plan. Private by design: everything runs locally in your browser.">
+<style>
+:root{
+  --bg:#f6f3ec; --bg2:#efe9dc; --card:#fffdf8; --card2:#ffffff;
+  --ink:#1c2430; --muted:#5b6572; --line:#e3dccb;
+  --teal:#0f766e; --teal-soft:#d9efe9; --indigo:#4338ca; --indigo-soft:#e3e2fb;
+  --amber:#b45309; --amber-soft:#fbeed3; --rose:#be3455; --rose-soft:#fbe3ea;
+  --accent:#0f766e; --accent-ink:#ffffff;
+  --shadow:0 18px 45px rgba(60,50,20,.10),0 2px 8px rgba(60,50,20,.06);
+  --radius:20px; --fs:17px; --lh:1.65; --ls:0em;
+  --focus:#f59e0b;
+}
+html[data-theme="dark"]{
+  --bg:#12151c; --bg2:#171b24; --card:#1b202b; --card2:#202633;
+  --ink:#eef1f6; --muted:#a7b0bf; --line:#2c3444;
+  --teal:#2dd4bf; --teal-soft:#123b38; --indigo:#a5b4fc; --indigo-soft:#2a2f5c;
+  --amber:#fbbf24; --amber-soft:#453310; --rose:#fb7185; --rose-soft:#4a1f2b;
+  --accent:#0d9488; --shadow:0 18px 45px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3);
+}
+html.contrast{--bg:#fff;--bg2:#fff;--card:#fff;--card2:#fff;--ink:#000;--muted:#222;--line:#000;--teal:#00554d;--indigo:#1e1b9e;--amber:#7a3a00;--rose:#8f1030;--accent:#00554d;--shadow:none}
+html.contrast[data-theme="dark"]{--bg:#000;--bg2:#000;--card:#000;--card2:#0a0a0a;--ink:#fff;--muted:#eee;--line:#fff;--teal:#5ff5e0;--indigo:#c7d2fe;--amber:#ffd166;--rose:#ffb3c1;--accent:#0d9488}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);
+  font-family:ui-sans-system,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:99}
+.skip:focus{left:12px;top:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 70px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0 6px;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo svg{display:block}
+.tag{color:var(--muted);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card);
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:end;padding:34px 0 26px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(38px,5.4vw,62px);
+  line-height:1.05;letter-spacing:-.02em;margin:0 0 16px}
+h1 em{font-style:italic;color:var(--teal)}
+.lede{font-size:19px;line-height:1.6;color:var(--muted);max-width:34em;margin:0}
+.hero-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+.hero-card h2{font-size:14px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+.track{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.track:first-of-type{border-top:none;padding-top:2px}
+.track b{display:block;font-size:15px}
+.track span{color:var(--muted);font-size:14px;line-height:1.45}
+.chip-ico{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.ico-teal{background:var(--teal-soft);color:var(--teal)} .ico-indigo{background:var(--indigo-soft);color:var(--indigo)} .ico-amber{background:var(--amber-soft);color:var(--amber)}
+/* accessibility toolbar */
+.toolbar{position:sticky;top:10px;z-index:40;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:12px 16px;margin:6px 0 22px}
+.toolbar-row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.toolbar .lbl{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.ctl{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.ctl input[type=range]{width:132px;height:32px;accent-color:var(--accent);cursor:pointer;touch-action:pan-y}
+.ctl output{min-width:38px;text-align:center;background:var(--teal-soft);color:var(--teal);border-radius:999px;padding:2px 7px;font-size:12.5px;font-weight:800}
+.card .sub,.step-tip,.term-ctx,.empty{font-size:calc(var(--fs) * .92);line-height:var(--lh);letter-spacing:var(--ls);word-spacing:calc(var(--ls) * 1.6)}
+.step-title{font-size:calc(var(--fs) * 1.02)!important;line-height:var(--lh)!important;letter-spacing:var(--ls);word-spacing:calc(var(--ls) * 1.6)}
+.lede{font-size:calc(var(--fs) * 1.08);line-height:var(--lh)}
+input[type=range]{accent-color:var(--accent);width:92px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;
+  padding:8px 15px;font-size:14px;font-weight:650;transition:transform .08s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);padding:13px 24px;font-size:16px}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+.card h2{margin:0 0 6px;font-size:21px;letter-spacing:-.01em}
+.card .sub{color:var(--muted);font-size:14.5px;line-height:1.55;margin:0 0 16px}
+.step-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:800;margin-right:9px;vertical-align:-6px}
+textarea{width:100%;min-height:250px;resize:vertical;border:1.5px solid var(--line);border-radius:14px;
+  background:var(--card2);color:var(--ink);padding:16px;font:inherit;font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls)}
+textarea::placeholder{color:var(--muted)}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.samples .lbl{width:100%;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.note{font-size:13px;color:var(--muted)}
+.readable{font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls);word-spacing:calc(var(--ls) * 1.6)}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+.metric{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card2)}
+.metric .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.metric .k{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+.metric .hint{font-size:13px;color:var(--muted);margin-top:5px;line-height:1.45}
+.bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin-top:9px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--indigo));border-radius:99px;transition:width .5s}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);margin:22px 0 10px}
+h3.sec:first-of-type{margin-top:4px}
+.terms{display:flex;flex-wrap:wrap;gap:8px}
+.term{border:1px solid var(--line);background:var(--indigo-soft);color:var(--ink);border-radius:999px;
+  padding:7px 13px;font-size:14px;font-weight:650}
+.term small{color:var(--muted);font-weight:600}
+.term-def{margin-top:12px;border-left:4px solid var(--indigo);padding:10px 14px;background:var(--card2);border-radius:0 12px 12px 0}
+.empty{color:var(--muted);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;line-height:1.6}
+.plan-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.progress-wrap{min-width:220px;flex:1;max-width:360px}
+.progress-txt{font-size:13.5px;font-weight:700;color:var(--muted);display:flex;justify-content:space-between}
+ol.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:12px}
+li.step{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;border:1px solid var(--line);
+  background:var(--card2);border-radius:16px;padding:16px 18px}
+li.step.done{opacity:.62}
+li.step.done .step-title{text-decoration:line-through}
+.check{width:28px;height:28px;border-radius:50%;border:2px solid var(--teal);background:transparent;color:transparent;
+  font-size:16px;font-weight:900;display:grid;place-items:center;flex:none;margin-top:2px}
+li.step.done .check{background:var(--teal);color:#fff}
+.step-title{font-weight:750;font-size:16.5px;line-height:1.4}
+.step-detail{color:var(--muted);margin-top:4px}
+.step-tip{margin-top:8px;font-size:14px;background:var(--amber-soft);color:var(--ink);border-radius:10px;padding:8px 12px;line-height:1.5}
+.mins{flex:none;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:13px;
+  padding:6px 11px;border-radius:999px;white-space:nowrap}
+.focus-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:22px}
+.focus-card{background:linear-gradient(150deg,var(--teal-soft),var(--card) 65%)}
+.focus-step{font-family:Georgia,serif;font-size:clamp(24px,3vw,32px);line-height:1.3;margin:8px 0}
+.timer{font-size:56px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.timer-lbl{color:var(--muted);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.breath{display:flex;align-items:center;gap:16px;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.breath-circle{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--teal),var(--indigo));
+  flex:none;transition:transform 4s ease-in-out}
+.breath-circle.grow{transform:scale(1.45)}
+footer{margin-top:34px;color:var(--muted);font-size:14px;line-height:1.65;border-top:1px solid var(--line);padding-top:20px}
+#ruler{position:fixed;left:0;right:0;height:3px;background:var(--rose);opacity:.85;pointer-events:none;z-index:60;display:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.6)}
+#mask{position:fixed;left:0;right:0;height:130px;pointer-events:none;z-index:59;display:none;
+  box-shadow:0 0 0 9999px rgba(10,12,18,.58);border-top:2px solid var(--focus);border-bottom:2px solid var(--focus)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:var(--bg);
+  padding:12px 20px;border-radius:999px;font-weight:650;font-size:14.5px;z-index:80;transition:transform .3s;box-shadow:var(--shadow)}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:900px){.hero,.grid,.focus-grid{grid-template-columns:1fr}.toolbar{position:static}}
+@media(max-width:560px){.metrics{grid-template-columns:1fr 1fr}li.step{grid-template-columns:auto 1fr}.mins{grid-column:2;justify-self:start}.timer{font-size:44px}}
+@media print{
+  .toolbar,.samples,.actions,header.top .pill,.focus-grid,footer .noprint{display:none!important}
+  body{background:#fff}.card{box-shadow:none;break-inside:avoid}.grid{grid-template-columns:1fr}
+  textarea{border:none;min-height:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+body{letter-spacing:var(--ls);word-spacing:calc(var(--ls) * 1.2)}
+h1,h2,h3,.btn,.ctl,.brand,.tag,.pill,.lbl{letter-spacing:var(--ls)}
+.type-preview{flex-basis:100%;background:var(--card2);border:1.5px dashed var(--line);border-radius:12px;padding:10px 14px}
+.type-preview .pv-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<a class="skip" href="#input">Skip to the assignment text box</a>
+<div id="ruler" aria-hidden="true"></div>
+<div id="mask" aria-hidden="true"></div>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 20h5v-5h5V10h6" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      ClearStep
+    </div>
+    <div class="tag">One clear step at a time.</div>
+  </div>
+  <span class="pill"><span class="dot"></span> Private by design — your text never leaves this device</span>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Turn an overwhelming assignment into <em>one clear step</em> at a time.</h1>
+    <p class="lede">Paste a dense brief or lecture text. ClearStep pulls out what it is really asking,
+    the words that matter, and a calm, timed checklist you can actually start — built for readers
+    who find walls of text hard: dyslexia, ADHD, anxiety, or studying in a second language.</p>
+  </div>
+  <div class="hero-card" aria-label="How ClearStep helps">
+    <h2>Built for three needs at once</h2>
+    <div class="track"><span class="chip-ico ico-teal" aria-hidden="true">AI</span>
+      <div><b>AI in Education</b><span>On-device language analysis finds requirements, key terms and reading load — no account, no upload.</span></div></div>
+    <div class="track"><span class="chip-ico ico-indigo" aria-hidden="true">Aa</span>
+      <div><b>Accessible Education</b><span>Reading ruler, focus mask, dyslexia-friendly spacing, high contrast and text-to-speech.</span></div></div>
+    <div class="track"><span class="chip-ico ico-amber" aria-hidden="true">◐</span>
+      <div><b>Wellbeing &amp; Productivity</b><span>Small timed steps, a gentle focus timer, and breathing breaks instead of one giant deadline.</span></div></div>
+  </div>
+</section>
+
+<div class="toolbar" role="region" aria-label="Reading and accessibility tools">
+  <div class="toolbar-row">
+    <span class="lbl">Reading tools</span>
+    <label class="ctl">Text size <input id="fs" type="range" min="15" max="27" step="1" value="17" aria-label="Text size"><output id="fsVal">17px</output></label>
+    <label class="ctl">Line spacing <input id="lh" type="range" min="1.25" max="2.5" step="0.05" value="1.65" aria-label="Line spacing"><output id="lhVal">1.65×</output></label>
+    <label class="ctl">Letter spacing <input id="ls" type="range" min="0" max="0.35" step="0.01" value="0" aria-label="Letter spacing"><output id="lsVal">0</output></label>
+    <div class="type-preview"><span class="pv-lbl">Live preview</span><span class="readable">Reading should feel calm and clear, one step at a time.</span></div>
+    <button class="btn small" id="themeBtn" aria-pressed="false">🌙 Dark</button>
+    <button class="btn small" id="contrastBtn" aria-pressed="false">High contrast</button>
+    <button class="btn small" id="rulerBtn" aria-pressed="false">Reading ruler</button>
+    <button class="btn small" id="maskBtn" aria-pressed="false">Focus mask</button>
+  </div>
+  <div class="toolbar-row" style="margin-top:10px">
+    <span class="lbl">Listen</span>
+    <button class="btn small" id="speakSummary">▶ Summary</button>
+    <button class="btn small" id="speakPlan">▶ My plan</button>
+    <button class="btn small" id="speakStop">■ Stop</button>
+    <label class="ctl">Speed <input id="rate" type="range" min="0.6" max="1.4" step="0.1" value="0.95" aria-label="Speech speed"></label>
+    <span class="note" id="ttsNote"></span>
+  </div>
+</div>
+
+<main>
+<div class="grid">
+  <section class="card" aria-labelledby="inH">
+    <h2 id="inH"><span class="step-no">1</span>Paste your assignment</h2>
+    <p class="sub">A brief, rubric, lecture notes, or reading. Everything is analysed locally in your browser — nothing is uploaded, ever.</p>
+    <textarea id="input" placeholder="Paste the assignment brief here… e.g. “Write a 1,500-word essay. You must compare two sources, analyse the evidence, and include a conclusion. Due Friday.”" aria-label="Assignment or lecture text"></textarea>
+    <div class="samples">
+      <span class="lbl">No text handy? Try a sample</span>
+      <button class="btn small" data-sample="history">History essay</button>
+      <button class="btn small" data-sample="science">Science lab report</button>
+      <button class="btn small" data-sample="lecture">Dense lecture text</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="analyze">Make my clear plan →</button>
+      <button class="btn ghost" id="clear">Clear</button>
+      <span class="note" id="wordCount"></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="sumH">
+    <h2 id="sumH"><span class="step-no">2</span>What this is really asking</h2>
+    <p class="sub">The essentials, pulled from your own text — not invented.</p>
+    <div id="results">
+      <div class="empty">Paste some text and press <b>“Make my clear plan”</b>,<br>or tap a sample to see ClearStep work.</div>
+    </div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:22px" aria-labelledby="planH">
+  <div class="plan-head">
+    <div>
+      <h2 id="planH"><span class="step-no">3</span>Your step-by-step plan</h2>
+      <p class="sub" style="margin-bottom:0">Small, timed, tickable. Starting is the hard part — so step one is tiny.</p>
+    </div>
+    <div class="progress-wrap" aria-live="polite">
+      <div class="progress-txt"><span id="progTxt">No plan yet</span><span id="progPct"></span></div>
+      <div class="bar" role="progressbar" aria-label="Plan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progBarWrap"><i id="progBar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div id="plan"><div class="empty" style="margin-top:18px">Your checklist will appear here.</div></div>
+  <div class="actions">
+    <button class="btn" id="exportMd">⬇ Export plan (Markdown)</button>
+    <button class="btn" id="printBtn">🖨 Print plan</button>
+    <span class="note">Progress saves automatically on this device.</span>
+  </div>
+</section>
+
+<div class="focus-grid">
+  <section class="card focus-card" aria-labelledby="focusH">
+    <h2 id="focusH">Focus mode — just this step</h2>
+    <p class="sub" id="focusCount">Make a plan first, then work one step at a time.</p>
+    <div class="focus-step readable" id="focusStep">Nothing here yet. Your first small step will appear in this space.</div>
+    <p class="readable" id="focusDetail" style="color:var(--muted)"></p>
+    <div class="actions">
+      <button class="btn" id="focusPrev">← Previous</button>
+      <button class="btn primary" id="focusDone">Done — next step ✓</button>
+      <button class="btn" id="focusNext">Skip →</button>
+    </div>
+    <div class="breath">
+      <div class="breath-circle" id="breathCircle" aria-hidden="true"></div>
+      <div>
+        <b id="breathTxt">Feeling stuck?</b>
+        <div class="note" id="breathSub">A 30-second breathing reset beats staring at the page.</div>
+        <button class="btn small" id="breathBtn" style="margin-top:8px">Start breathing break</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="timerH">
+    <h2 id="timerH">Gentle focus timer</h2>
+    <p class="sub">Short sprints. When it ends, you have permission to stop or take a break.</p>
+    <div class="timer-lbl" id="timerLbl">Focus</div>
+    <div class="timer" id="timer">25:00</div>
+    <div class="actions" role="group" aria-label="Timer length">
+      <button class="btn small" data-mins="15">15 min</button>
+      <button class="btn small" data-mins="25">25 min</button>
+      <button class="btn small" data-mins="5">5 min break</button>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="timerToggle">Start</button>
+      <button class="btn" id="timerReset">Reset</button>
+    </div>
+    <p class="note" id="timerNote">Tip: match the timer to the minutes on your current step.</p>
+  </section>
+</div>
+</main>
+
+<footer>
+  <b>ClearStep</b> — built for Ryze Hacks 2026. Analysis uses transparent, on-device language heuristics
+  (sentence scoring, keyword extraction, readability formulas) and your browser's built-in speech —
+  no external AI model, no account, no tracking. Your text and progress stay in this browser's local storage.
+  <span class="noprint">Keyboard friendly: Tab through every control; all buttons are real buttons.</span>
+</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ ClearStep — 100% client-side. No network, no API keys. ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const SAMPLES = {
+history: `History Essay Assignment: The Causes of World War I. Write a 1,500-word essay answering the question: "To what extent was the assassination of Archduke Franz Ferdinand the main cause of World War I?" You must compare at least two historians' interpretations and evaluate which argument is more convincing. Analyse the long-term causes, including imperialism, militarism, nationalism, and the alliance system. You should use primary sources where possible, such as the Schlieffen Plan and diplomatic telegrams from July 1914. Include a clear introduction with a thesis statement, three body paragraphs, and a conclusion that directly answers the question. Reference all sources using Chicago style. The essay is due on Friday at 4 pm and counts for 25 percent of your final grade. Late submissions lose five percent per day.`,
+science: `Biology Lab Report: Photosynthesis and Light Intensity. Investigate how light intensity affects the rate of photosynthesis in pondweed. You must state a hypothesis, identify the independent, dependent, and control variables, and describe your method so another student could repeat it. Record the number of oxygen bubbles produced per minute at five different distances from the lamp, and repeat each measurement three times to calculate a mean. Present your results in a table and draw a line graph with labelled axes. Analyse the pattern in your data and explain it using the inverse square law. Evaluate the reliability of your results, discuss sources of error such as temperature change from the lamp, and suggest improvements. Include a conclusion that links back to your hypothesis. The report should be 800 to 1,000 words and is due next Tuesday.`,
+lecture: `Lecture Notes: Cognitive Load Theory. Cognitive load theory, developed by John Sweller in the 1980s, argues that working memory has a very limited capacity when processing novel information, and that instructional design should therefore minimise extraneous cognitive load. Intrinsic load is determined by the inherent complexity of the material and the learner's prior knowledge, whereas extraneous load arises from the way information is presented, for example split-attention effects or redundant text. Germane load refers to the mental effort devoted to schema construction and automation. The worked-example effect demonstrates that studying solved problems is more effective for novices than solving equivalent problems independently, because problem solving by means-ends analysis consumes working memory resources that could otherwise support learning. As expertise increases, however, the expertise reversal effect shows that guidance that helps beginners can become redundant and even harmful for advanced learners.`
+};
+
+const STOP = new Set(("the a an and or but if then else of at by for with about into through after over between out against during without before under around among is are was were be been being have has had do does did will would shall should can could may might must i you he she it we they this that these those as to in on from not no so than too very just also more most other some such only own same don should now your yours our ours their theirs my mine his her hers its what which who whom when where why how all any both each few many much one two three first second use used using way ways make made get gets like well back even still take see know go goes come say says said").split(" "));
+
+const ACTION_VERBS = ["write","compare","analyse","analyze","evaluate","explain","describe","discuss","include","state","identify","record","present","draw","investigate","research","cite","reference","summarise","summarize","calculate","design","create","prepare","read","watch","complete","submit","answer","justify","argue","examine","explore","outline","draft","revise","proofread","label","measure","observe","repeat","suggest","link","use","choose","select","list","define","demonstrate","show","support","develop","plan","practise","practice","memorise","memorize","review","check"];
+const CUES = ["must","should","need to","required","include","due","counts for","percent","word","important","note","remember","make sure","at least"];
+
+let state = { steps: [], done: [], current: 0, summary: [], terms: [], metrics: null, title: "" };
+
+/* ---------- text analysis ---------- */
+function sentences(text){
+  return (text.replace(/\s+/g," ").match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || [])
+    .map(s => s.trim()).filter(s => s.split(/\s+/).length >= 3);
+}
+function words(text){ return (text.toLowerCase().match(/[a-z][a-z'-]*/g) || []); }
+function syllables(w){
+  w = w.toLowerCase().replace(/[^a-z]/g,""); if(!w) return 0; if(w.length<=3) return 1;
+  return Math.max(1,(w.replace(/(?:[^laeiouy]e|ed|es)$/,"").match(/[aeiouy]{1,2}/g)||[]).length);
+}
+function freqMap(ws){
+  const m = new Map();
+  ws.forEach(w => { if(!STOP.has(w) && w.length>2) m.set(w,(m.get(w)||0)+1); });
+  return m;
+}
+function summarise(sents, freq){
+  const scored = sents.map((s,i)=>{
+    const ws = words(s); let score = 0;
+    ws.forEach(w => { if(freq.has(w)) score += freq.get(w); });
+    score = ws.length ? score/Math.sqrt(ws.length) : 0;
+    const low = s.toLowerCase();
+    CUES.forEach(c => { if(low.includes(c)) score += 2.2; });
+    if(i===0) score += 2.5; if(i===1) score += 1;
+    if(ws.length>45) score -= 2;
+    return {s,i,score};
+  });
+  return scored.sort((a,b)=>b.score-a.score).slice(0,3).sort((a,b)=>a.i-b.i).map(x=>x.s);
+}
+function keyTerms(text, freq, sents){
+  const phrases = new Map();
+  (text.match(/\b(?:[A-Z][a-z]+(?:\s+(?:of|the|and)\s+|\s+)[A-Z][a-z]+)+/g)||[])
+    .forEach(p=>phrases.set(p,(phrases.get(p)||0)+1));
+  const singles = Array.from(freq.entries())
+    .filter(([w,c])=>c>=2 && w.length>=5)
+    .sort((a,b)=>(b[1]*Math.min(b[0].length,10))-(a[1]*Math.min(a[0].length,10)))
+    .slice(0,10).map(([w,c])=>({term:w,count:c}));
+  const phr = Array.from(phrases.entries()).slice(0,4)
+    .map(([p,c])=>({term:p,count:c}));
+  const seen = new Set(); const out = [];
+  phr.concat(singles).forEach(t=>{
+    const k = t.term.toLowerCase();
+    if(seen.has(k)) return; seen.add(k);
+    const ctx = sents.find(s=>s.toLowerCase().includes(k)) || "";
+    out.push({term:t.term,count:t.count,context:ctx});
+  });
+  return out.slice(0,12);
+}
+function cleanStep(s){
+  let t = s.replace(/^(students?|you|the student)\s+(must|should|need to|are required to|will)\s+/i,"")
+           .replace(/^(please\s+)/i,"").trim();
+  t = t.charAt(0).toUpperCase()+t.slice(1);
+  return t.replace(/[.\s]+$/,"")+".";
+}
+function tipFor(text){
+  const t = text.toLowerCase();
+  if(/compare|contrast|evaluate|argue|justify/.test(t)) return "Tip: make a two-column table first. Judging is easier once both sides are side by side.";
+  if(/analyse|analyze|examine|pattern|data/.test(t)) return "Tip: say out loud what you notice before you write it. Spoken first, written second.";
+  if(/include|introduction|conclusion|paragraph/.test(t)) return "Tip: write this part last, even if it comes first in the final piece.";
+  if(/reference|cite|source/.test(t)) return "Tip: collect each source's details the moment you use it — future you says thanks.";
+  if(/graph|table|draw|label/.test(t)) return "Tip: label axes and units before plotting anything. Marks hide in labels.";
+  if(/hypothesis|method|variable|repeat|measure/.test(t)) return "Tip: write it so a friend could repeat it without asking you anything.";
+  if(/due|submit|deadline/.test(t)) return "Tip: put this in your calendar now, with a reminder one day early.";
+  if(/word|length/.test(t)) return "Tip: aim for the middle of the word range, not the maximum.";
+  return "Tip: set the timer for this step only. Stopping on time is part of the plan.";
+}
+function buildSteps(sents, text){
+  const found = [];
+  const verbAlt = ACTION_VERBS.join("|");
+  sents.forEach(s=>{
+    const low = " "+s.toLowerCase()+" ";
+    const hasVerb = ACTION_VERBS.some(v=>low.includes(" "+v+" ")||low.includes(" "+v+"s "));
+    const hasCue = /\b(must|should|need to|required|include)\b/.test(low);
+    // a command verb early in the sentence ("Record the number…", "You must state…")
+    const earlyVerb = new RegExp("^(?:you\\s+(?:must|should|need to)\\s+)?(?:"+verbAlt+")\\b","i").test(s.trim());
+    if((hasVerb && hasCue) || earlyVerb){
+      // split compound requirements only where a new command verb begins,
+      // so "independent, dependent, and control variables" stays intact
+      const parts = s.split(new RegExp(";\\s+|,\\s+(?:and\\s+)?(?=(?:"+verbAlt+")\\b)|\\s+and\\s+(?=(?:"+verbAlt+")\\b)","i"));
+      parts.forEach(p=>{ if(p.trim().split(/\s+/).length>=4) found.push(cleanStep(p)); });
+    } else if(/\bdue\b/i.test(s) && !found.some(f=>/deadline/i.test(f))){
+      found.push("Note the deadline: "+s.trim().replace(/[.\s]+$/,"")+".");
+    }
+  });
+  const uniq = Array.from(new Set(found)).slice(0,11);
+  const isStudyText = !/\b(must|due|submit|assignment|essay|report)\b/i.test(text);
+  const scaffold = isStudyText ? [
+    "Skim the whole text once — headings and first sentences only. No highlighting yet.",
+    "Re-read one section at a time and highlight the key terms ClearStep found.",
+    "After each section, say the main idea out loud in your own words.",
+    "Turn each key term into a flashcard: term on one side, your own explanation on the other.",
+    "Test yourself without looking. Struggling to recall is what makes it stick.",
+    "Write a five-line summary from memory, then check it against the text.",
+    "Note anything still confusing as a question to ask in class.",
+    "Stop. Schedule a 10-minute review tomorrow — spacing beats cramming."
+  ] : [
+    "Read the brief once, slowly, and underline every command word (compare, evaluate, include…).",
+    "Write the task in your own words in one sentence — if you can't, that's the first thing to ask about.",
+    "Gather your material: sources, data, or notes, all in one place.",
+    "Make a rough outline — bullet points count, sentences are not required yet.",
+    "Draft the middle first; leave the introduction until you know what you actually said.",
+    "Check your draft against each requirement in this plan, one tick at a time.",
+    "Proofread out loud (or press Listen) to catch sentences that trip you up.",
+    "Submit, then close the tab. Done is a feeling worth noticing."
+  ];
+  let steps;
+  if(uniq.length>=4){
+    steps = [{t:"Start tiny: re-read the brief and highlight the command words.",d:"Two calm minutes. You are not starting the assignment — just looking at it.",m:5}]
+      .concat(uniq.map(t=>({t, d:"", m:estimateMins(t)})));
+    steps.push({t:"Final check against this list, then submit.",d:"Tick each requirement off against your finished work.",m:10});
+  } else {
+    steps = scaffold.map((t,i)=>({t,d:"",m:[5,5,15,10,25,10,10,5][i]}));
+  }
+  return steps.map(s=>({title:s.t, detail:s.d, mins:s.m, tip:tipFor(s.t)}));
+}
+function estimateMins(t){
+  const n = t.split(/\s+/).length;
+  if(/deadline|note the/i.test(t)) return 5;
+  if(/essay|report|draft|write/i.test(t)) return 25;
+  if(/compare|evaluate|analyse|analyze|discuss|explain/i.test(t)) return 20;
+  if(/graph|table|calculate|record|measure|repeat|present|describe|method/i.test(t)) return 15;
+  if(/state|identify|include|investigate|reference|cite/i.test(t)) return 10;
+  return Math.min(25, Math.max(5, Math.round(n/2/5)*5));
+}
+function analyse(text){
+  const sents = sentences(text), ws = words(text), freq = freqMap(ws);
+  const syll = ws.reduce((a,w)=>a+syllables(w),0);
+  const asl = sents.length ? ws.length/sents.length : 0;
+  const asw = ws.length ? syll/ws.length : 0;
+  const flesch = Math.max(0, Math.min(100, Math.round(206.835 - 1.015*asl - 84.6*asw)));
+  const grade = Math.max(1, Math.round(0.39*asl + 11.8*asw - 15.59));
+  const hard = ws.filter(w=>syllables(w)>=3).length;
+  return {
+    sents, wordTotal: ws.length,
+    summary: summarise(sents, freq),
+    terms: keyTerms(text, freq, sents),
+    steps: buildSteps(sents, text),
+    metrics: {
+      flesch, grade,
+      readMins: Math.max(1, Math.round(ws.length/160)),
+      hardPct: ws.length ? Math.round(hard/ws.length*100) : 0,
+      avgSent: Math.round(asl)
+    }
+  };
+}
+function difficultyLabel(f){
+  if(f>=70) return "Fairly easy to read";
+  if(f>=50) return "Moderately hard";
+  if(f>=30) return "Hard — dense academic text";
+  return "Very hard — take it in small pieces";
+}
+
+/* ---------- rendering ---------- */
+function renderResults(r){
+  const m = r.metrics;
+  $("#results").innerHTML = `
+    <div class="metrics">
+      <div class="metric"><div class="v">${m.readMins} min</div><div class="k">Reading time</div>
+        <div class="hint">${r.wordTotal.toLocaleString()} words at a comfortable pace.</div></div>
+      <div class="metric"><div class="v">${m.flesch}<span style="font-size:15px;color:var(--muted)"> / 100</span></div>
+        <div class="k">Readability</div><div class="hint">${difficultyLabel(m.flesch)} (about grade ${m.grade}).</div>
+        <div class="bar"><i style="width:${m.flesch}%"></i></div></div>
+      <div class="metric"><div class="v">${m.avgSent}</div><div class="k">Words per sentence</div>
+        <div class="hint">${m.avgSent>22?"Long sentences — the ruler and focus mask below will help.":"Reasonable sentence length."}</div></div>
+      <div class="metric"><div class="v">${m.hardPct}%</div><div class="k">Complex words</div>
+        <div class="hint">Words of 3+ syllables. Key ones are explained below.</div></div>
+    </div>
+    <h3 class="sec">In short — from your text</h3>
+    <div class="readable">${r.summary.map(s=>`<p style="margin:0 0 10px">${esc(s)}</p>`).join("")}</div>
+    <h3 class="sec">Key terms — tap one to see it in context</h3>
+    <div class="terms">${r.terms.length?r.terms.map((t,i)=>
+      `<button class="term" data-term="${i}">${esc(t.term)} <small>×${t.count}</small></button>`).join("")
+      :'<span class="note">No repeated key terms found.</span>'}</div>
+    <div id="termDef"></div>`;
+  $$(".term").forEach(b=>b.addEventListener("click",()=>{
+    const t = state.terms[Number(b.dataset.term)];
+    $("#termDef").innerHTML = `<div class="term-def readable"><b>${esc(t.term)}</b> — ${
+      t.context ? "as your text uses it: “"+esc(t.context)+"”"
+                : "appears "+t.count+" time(s) in your text."}</div>`;
+  }));
+}
+function renderPlan(){
+  const box = $("#plan");
+  if(!state.steps.length){ box.innerHTML = '<div class="empty" style="margin-top:18px">Your checklist will appear here.</div>'; updateProgress(); return; }
+  const total = state.steps.reduce((a,s)=>a+s.mins,0);
+  box.innerHTML = `<p class="note" style="margin:14px 0 0">About <b>${total} minutes</b> of focused work in total, split into ${state.steps.length} steps. You do not have to do them in one sitting.</p>
+  <ol class="steps">${state.steps.map((s,i)=>`
+    <li class="step ${state.done[i]?"done":""}">
+      <button class="check" data-check="${i}" aria-label="Mark step ${i+1} ${state.done[i]?"not done":"done"}" aria-pressed="${!!state.done[i]}">✓</button>
+      <div><div class="step-title readable">${esc(s.title)}</div>
+      ${s.detail?`<div class="step-detail readable">${esc(s.detail)}</div>`:""}
+      <div class="step-tip">${esc(s.tip)}</div></div>
+      <span class="mins">≈ ${s.mins} min</span>
+    </li>`).join("")}</ol>`;
+  $$("[data-check]").forEach(b=>b.addEventListener("click",()=>{
+    const i = Number(b.dataset.check);
+    state.done[i] = !state.done[i];
+    renderPlan(); renderFocus(); save();
+    if(state.done.every(Boolean)) toast("🎉 Plan complete. That wall of text is behind you.");
+  }));
+  updateProgress();
+}
+function updateProgress(){
+  const n = state.steps.length, d = state.done.filter(Boolean).length;
+  const pct = n ? Math.round(d/n*100) : 0;
+  $("#progTxt").textContent = n ? `${d} of ${n} steps done` : "No plan yet";
+  $("#progPct").textContent = n ? pct+"%" : "";
+  $("#progBar").style.width = pct+"%";
+  $("#progBarWrap").setAttribute("aria-valuenow", pct);
+}
+function renderFocus(){
+  const n = state.steps.length;
+  if(!n) return;
+  state.current = Math.max(0, Math.min(state.current, n-1));
+  const s = state.steps[state.current];
+  $("#focusCount").textContent = `Step ${state.current+1} of ${n} · about ${s.mins} minutes${state.done[state.current]?" · already done ✓":""}`;
+  $("#focusStep").textContent = s.title;
+  $("#focusDetail").textContent = s.detail || s.tip;
+}
+function runAnalysis(announce){
+  const text = $("#input").value.trim();
+  if(text.split(/\s+/).filter(Boolean).length < 25){
+    toast("Paste a bit more text (25+ words) so ClearStep has something to work with.");
+    $("#input").focus(); return false;
+  }
+  const r = analyse(text);
+  state.summary = r.summary; state.terms = r.terms; state.metrics = r.metrics;
+  state.steps = r.steps; state.done = r.steps.map(()=>false); state.current = 0;
+  state.title = (sentences(text)[0]||"My plan").slice(0,80);
+  renderResults(r); renderPlan(); renderFocus(); save();
+  if(announce) toast("Your clear plan is ready — start with step 1, it's tiny.");
+  return true;
+}
+
+/* ---------- persistence ---------- */
+const KEY = "clearstep.v1";
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({
+    input: $("#input").value, steps: state.steps, done: state.done,
+    current: state.current, summary: state.summary, terms: state.terms,
+    metrics: state.metrics, title: state.title,
+    settings: { fs:$("#fs").value, lh:$("#lh").value, ls:$("#ls").value,
+      rate:$("#rate").value, theme:document.documentElement.dataset.theme,
+      contrast:document.documentElement.classList.contains("contrast") }
+  })); }catch(e){/* storage unavailable — app still works */}
+}
+function restore(){
+  let d = null;
+  try{ d = JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  if(!d) return false;
+  $("#input").value = d.input||"";
+  if(d.settings){
+    $("#fs").value=d.settings.fs||17; $("#lh").value=d.settings.lh||1.65;
+    $("#ls").value=d.settings.ls||0; $("#rate").value=d.settings.rate||0.95;
+    if(d.settings.theme==="dark") setTheme(true);
+    if(d.settings.contrast) setContrast(true);
+    applyType();
+  }
+  if(d.steps && d.steps.length){
+    state.steps=d.steps; state.done=d.done||[]; state.current=d.current||0;
+    state.summary=d.summary||[]; state.terms=d.terms||[]; state.metrics=d.metrics;
+    state.title=d.title||"";
+    if(state.metrics) renderResults({metrics:state.metrics,summary:state.summary,
+      terms:state.terms,wordTotal:words($("#input").value).length});
+    renderPlan(); renderFocus();
+  }
+  updateWordCount();
+  return !!($("#input").value.trim());
+}
+
+/* ---------- controls ---------- */
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 3400);
+}
+function updateWordCount(){
+  const n = $("#input").value.trim().split(/\s+/).filter(Boolean).length;
+  $("#wordCount").textContent = $("#input").value.trim() ? n.toLocaleString()+" words" : "";
+}
+$("#input").addEventListener("input", ()=>{ updateWordCount(); save(); });
+$("#analyze").addEventListener("click", ()=>runAnalysis(true));
+$$("[data-sample]").forEach(b=>b.addEventListener("click",()=>{
+  $("#input").value = SAMPLES[b.dataset.sample]; updateWordCount();
+  if(runAnalysis(false)) toast("Sample loaded — here's the plan it produced.");
+  document.querySelector("#planH").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+$("#clear").addEventListener("click",()=>{
+  $("#input").value=""; state={steps:[],done:[],current:0,summary:[],terms:[],metrics:null,title:""};
+  $("#results").innerHTML='<div class="empty">Paste some text and press <b>“Make my clear plan”</b>.</div>';
+  renderPlan(); updateWordCount(); save(); $("#input").focus();
+});
+
+/* type + theme */
+function applyType(){
+  const r = document.documentElement.style;
+  r.setProperty("--fs", $("#fs").value+"px");
+  r.setProperty("--lh", $("#lh").value);
+  r.setProperty("--ls", $("#ls").value+"em");
+  $("#fsVal").textContent = $("#fs").value+"px";
+  $("#lhVal").textContent = Number($("#lh").value).toFixed(2)+"×";
+  $("#lsVal").textContent = Number($("#ls").value).toFixed(2);
+}
+["fs","lh","ls","rate"].forEach(id=>{
+  $("#"+id).addEventListener("input",()=>{applyType();save();});
+  $("#"+id).addEventListener("change",()=>{applyType();save();});
+});
+function setTheme(dark){
+  document.documentElement.dataset.theme = dark?"dark":"light";
+  $("#themeBtn").setAttribute("aria-pressed",dark);
+  $("#themeBtn").textContent = dark?"☀️ Light":"🌙 Dark";
+}
+function setContrast(on){
+  document.documentElement.classList.toggle("contrast",on);
+  $("#contrastBtn").setAttribute("aria-pressed",on);
+}
+$("#themeBtn").addEventListener("click",()=>{setTheme(document.documentElement.dataset.theme!=="dark");save();});
+$("#contrastBtn").addEventListener("click",()=>{setContrast(!document.documentElement.classList.contains("contrast"));save();});
+
+/* ruler + focus mask follow the pointer */
+let rulerOn=false, maskOn=false;
+function pointerY(e){ return e.touches?e.touches[0].clientY:e.clientY; }
+document.addEventListener("mousemove",e=>{
+  if(rulerOn) $("#ruler").style.top = (e.clientY+14)+"px";
+  if(maskOn) $("#mask").style.top = (e.clientY-65)+"px";
+});
+document.addEventListener("touchmove",e=>{
+  const y = pointerY(e);
+  if(rulerOn) $("#ruler").style.top = (y+14)+"px";
+  if(maskOn) $("#mask").style.top = (y-65)+"px";
+},{passive:true});
+$("#rulerBtn").addEventListener("click",e=>{
+  rulerOn=!rulerOn; $("#ruler").style.display=rulerOn?"block":"none";
+  $("#ruler").style.top="40%"; e.currentTarget.setAttribute("aria-pressed",rulerOn);
+  if(rulerOn) toast("Reading ruler on — move your mouse or finger down the text.");
+});
+$("#maskBtn").addEventListener("click",e=>{
+  maskOn=!maskOn; $("#mask").style.display=maskOn?"block":"none";
+  $("#mask").style.top="35%"; e.currentTarget.setAttribute("aria-pressed",maskOn);
+  if(maskOn) toast("Focus mask on — only a few lines stay bright.");
+});
+
+/* text to speech */
+function speak(text){
+  if(!("speechSynthesis" in window)){ $("#ttsNote").textContent="Speech isn't available in this browser."; return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = Number($("#rate").value); u.lang = "en-US";
+  speechSynthesis.speak(u);
+}
+$("#speakSummary").addEventListener("click",()=>{
+  if(!state.summary.length){ toast("Make a plan first, then I can read the summary aloud."); return; }
+  speak("In short. "+state.summary.join(" "));
+});
+$("#speakPlan").addEventListener("click",()=>{
+  if(!state.steps.length){ toast("Make a plan first, then I can read it aloud."); return; }
+  speak("Your plan has "+state.steps.length+" steps. "+
+    state.steps.map((s,i)=>"Step "+(i+1)+", about "+s.mins+" minutes. "+s.title).join(" "));
+});
+$("#speakStop").addEventListener("click",()=>{ if("speechSynthesis" in window) speechSynthesis.cancel(); });
+
+/* focus mode */
+$("#focusPrev").addEventListener("click",()=>{state.current--;renderFocus();save();});
+$("#focusNext").addEventListener("click",()=>{state.current++;renderFocus();save();});
+$("#focusDone").addEventListener("click",()=>{
+  if(!state.steps.length){ toast("Make a plan first."); return; }
+  state.done[state.current]=true;
+  if(state.current<state.steps.length-1) state.current++;
+  renderPlan(); renderFocus(); save();
+  if(state.done.every(Boolean)) toast("🎉 Plan complete. Take a proper break — you earned it.");
+});
+
+/* breathing break */
+let breathTimer=null;
+$("#breathBtn").addEventListener("click",e=>{
+  const c=$("#breathCircle");
+  if(breathTimer){ clearInterval(breathTimer); breathTimer=null; c.classList.remove("grow");
+    $("#breathTxt").textContent="Feeling stuck?"; e.currentTarget.textContent="Start breathing break"; return; }
+  e.currentTarget.textContent="Stop";
+  let phase=0;
+  const tick=()=>{
+    const phases=[["Breathe in…",true],["Hold…",true],["Breathe out…",false],["Rest…",false]];
+    $("#breathTxt").textContent=phases[phase][0];
+    c.classList.toggle("grow",phases[phase][1]);
+    phase=(phase+1)%4;
+  };
+  tick(); breathTimer=setInterval(tick,4000);
+  toast("Follow the circle: in for 4, hold, out for 4.");
+});
+
+/* focus timer */
+let timerSecs=25*60, timerTotal=25*60, timerId=null, timerLabel="Focus";
+function drawTimer(){
+  const m=String(Math.floor(timerSecs/60)).padStart(2,"0"), s=String(timerSecs%60).padStart(2,"0");
+  $("#timer").textContent=m+":"+s; $("#timerLbl").textContent=timerLabel;
+  document.title=(timerId?m+":"+s+" · ":"")+"ClearStep";
+}
+function stopTimer(){ clearInterval(timerId); timerId=null; $("#timerToggle").textContent="Start"; drawTimer(); }
+$$("[data-mins]").forEach(b=>b.addEventListener("click",()=>{
+  stopTimer(); timerSecs=timerTotal=Number(b.dataset.mins)*60;
+  timerLabel=Number(b.dataset.mins)===5?"Break":"Focus"; drawTimer();
+}));
+$("#timerToggle").addEventListener("click",()=>{
+  if(timerId){ stopTimer(); return; }
+  $("#timerToggle").textContent="Pause";
+  timerId=setInterval(()=>{
+    timerSecs--; drawTimer();
+    if(timerSecs<=0){ stopTimer(); timerSecs=timerTotal; drawTimer();
+      toast(timerLabel==="Break"?"Break over — back to one small step.":"Time. Stop, stretch, breathe. You did a sprint.");
+      speak(timerLabel==="Break"?"Break over.":"Time is up. Take a break."); }
+  },1000);
+  drawTimer();
+});
+$("#timerReset").addEventListener("click",()=>{stopTimer();timerSecs=timerTotal;drawTimer();});
+
+/* export + print */
+$("#exportMd").addEventListener("click",()=>{
+  if(!state.steps.length){ toast("Make a plan first, then export it."); return; }
+  const total=state.steps.reduce((a,s)=>a+s.mins,0);
+  const md=["# My ClearStep plan","","## In short","",
+    ...state.summary.map(s=>"- "+s),"",
+    "## Key terms","",state.terms.map(t=>t.term).join(" · ")||"—","",
+    `## Steps (about ${total} minutes total)`,"",
+    ...state.steps.map((s,i)=>`- [${state.done[i]?"x":" "}] **Step ${i+1} (≈${s.mins} min)** — ${s.title}`),
+    "","---","Made with ClearStep — analysed locally, nothing uploaded."].join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([md],{type:"text/markdown"}));
+  a.download="clearstep-plan.md"; a.click(); URL.revokeObjectURL(a.href);
+  toast("Plan downloaded as Markdown.");
+});
+$("#printBtn").addEventListener("click",()=>window.print());
+
+/* boot: restore saved work, else preload a sample so the value is visible instantly */
+applyType(); drawTimer();
+if(!restore()){
+  $("#input").value=SAMPLES.history; updateWordCount(); runAnalysis(false);
+}
+</script>
+</body>
+</html>
